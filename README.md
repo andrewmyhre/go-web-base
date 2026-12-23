@@ -104,7 +104,10 @@ are your answers.
    - Redirect URI: `https://<dev_host>/auth/google/callback`.
    - The OAuth consent screen's authorized domains must include the host's
      domain.
-3. **Seal the secrets** with `kubeseal` (controller
+3. **Namespace, deploy token and secrets.** Add the project to
+   `k8s-apps/projects/values.yaml` in the homelab repo, which creates
+   `<slug>-dev` and its `deployer` account. That name is fixed, so keep the
+   default `dev_namespace`. Then seal the secrets with `kubeseal` (controller
    `sealed-secrets-controller` in `kube-system`). The commands are in the
    generated `deploy/dev/README.md`:
    - `dev-services` (`postgres-password`, `redis-password`) in
@@ -114,13 +117,14 @@ are your answers.
 
    The template never ships a SealedSecret: each is encrypted for one cluster
    and namespace.
-4. **One-time applies** from `deploy/dev`: the namespace, `rbac.yaml`,
-   Postgres and Redis (`deploy/dev/README.md`, steps 1 to 4).
+4. **One-time applies** from `deploy/dev`: Postgres and Redis, then check the
+   deployer (`deploy/dev/README.md`, steps 3 and 4).
 5. **Woodpecker.** Enable the repo (a new repo shows up after "Reload
-   repositories" on the add-repository page) and mark it trusted:
-   `deploy-dev` sets `backend_options`. Then push to `main`, an empty commit
-   if need be: the first pipeline builds both images and `deploy-dev` creates
-   the API, UI and Ingress.
+   repositories" on the add-repository page) and add the deploy token as the
+   secret `dev_deploy_token`, for push events only (`deploy/dev/README.md`,
+   step 1). Then push to `main`, an empty commit if need be: the first
+   pipeline builds both images and `deploy-dev` creates the API, UI and
+   Ingress.
 6. **Cloudflare route, DNS and Access app.** Needs Andrew's yes. The default
    zone is `immutablesoftware.dev`:
 
